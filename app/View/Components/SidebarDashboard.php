@@ -23,4 +23,6 @@ class SidebarDashboard extends Component
     {
         return view('components.sidebar-dashboard');
     }
+    
 }
+
