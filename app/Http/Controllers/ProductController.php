@@ -7,17 +7,18 @@ use App\Models\Category;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ActivityLogService;
 
 class ProductController extends Controller
 {
     public function index()
-{
-    $products = Product::with(['category', 'supplier'])
-        ->withCount('stockTransactions')
-        ->get();
+    {
+        $products = Product::with(['category', 'supplier'])
+            ->withCount('stockTransactions')
+            ->get();
 
-    return view('products.index', compact('products'));
-}
+        return view('products.index', compact('products'));
+    }
 
     public function create()
     {
@@ -47,7 +48,7 @@ class ProductController extends Controller
             $imagePath = $request->file('image')->store('products', 'public');
         }
 
-        Product::create([
+        $product = Product::create([
             'category_id' => $request->category_id,
             'supplier_id' => $request->supplier_id,
             'name' => $request->name,
@@ -58,6 +59,11 @@ class ProductController extends Controller
             'minimum_stock' => $request->minimum_stock ?? 0,
             'image' => $imagePath,
         ]);
+
+        ActivityLogService::log(
+            'Tambah Produk',
+            'Menambahkan produk: ' . $product->name . ' (' . $product->sku . ')'
+        );
 
         return redirect()->route('products.index')
             ->with('success', 'Produk berhasil ditambahkan.');
@@ -88,6 +94,9 @@ class ProductController extends Controller
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
+        $oldName = $product->name;
+        $oldSku = $product->sku;
+
         $imagePath = $product->image;
 
         if ($request->hasFile('image')) {
@@ -110,6 +119,11 @@ class ProductController extends Controller
             'image' => $imagePath,
         ]);
 
+        ActivityLogService::log(
+            'Update Produk',
+            'Mengubah produk dari "' . $oldName . ' (' . $oldSku . ')" menjadi "' . $product->name . ' (' . $product->sku . ')"'
+        );
+
         return redirect()->route('products.index')
             ->with('success', 'Produk berhasil diupdate.');
     }
@@ -123,11 +137,19 @@ class ProductController extends Controller
                 ->with('error', 'Produk tidak bisa dihapus karena sudah memiliki transaksi stok.');
         }
 
+        $productName = $product->name;
+        $productSku = $product->sku;
+
         if ($product->image && Storage::disk('public')->exists($product->image)) {
             Storage::disk('public')->delete($product->image);
         }
 
         $product->delete();
+
+        ActivityLogService::log(
+            'Hapus Produk',
+            'Menghapus produk: ' . $productName . ' (' . $productSku . ')'
+        );
 
         return redirect()->route('products.index')
             ->with('success', 'Produk berhasil dihapus.');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use App\Services\ActivityLogService;
 
 class SupplierController extends Controller
 {
@@ -27,12 +28,17 @@ class SupplierController extends Controller
             'email' => 'nullable|email|max:255',
         ]);
 
-        Supplier::create([
+        $supplier = Supplier::create([
             'name' => $request->name,
             'address' => $request->address,
             'phone' => $request->phone,
             'email' => $request->email,
         ]);
+
+        ActivityLogService::log(
+            'Tambah Supplier',
+            'Menambahkan supplier: ' . $supplier->name
+        );
 
         return redirect()->route('suppliers.index')
             ->with('success', 'Supplier berhasil ditambahkan.');
@@ -55,12 +61,19 @@ class SupplierController extends Controller
 
         $supplier = Supplier::findOrFail($id);
 
+        $oldName = $supplier->name;
+
         $supplier->update([
             'name' => $request->name,
             'address' => $request->address,
             'phone' => $request->phone,
             'email' => $request->email,
         ]);
+
+        ActivityLogService::log(
+            'Update Supplier',
+            'Mengubah supplier dari "' . $oldName . '" menjadi "' . $supplier->name . '"'
+        );
 
         return redirect()->route('suppliers.index')
             ->with('success', 'Supplier berhasil diupdate.');
@@ -75,7 +88,14 @@ class SupplierController extends Controller
                 ->with('error', 'Supplier tidak bisa dihapus karena masih dipakai oleh produk.');
         }
 
+        $supplierName = $supplier->name;
+
         $supplier->delete();
+
+        ActivityLogService::log(
+            'Hapus Supplier',
+            'Menghapus supplier: ' . $supplierName
+        );
 
         return redirect()->route('suppliers.index')
             ->with('success', 'Supplier berhasil dihapus.');

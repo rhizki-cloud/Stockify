@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\StockTransaction;
 use Illuminate\Http\Request;
+use App\Services\ActivityLogService;
 
 class StockInController extends Controller
 {
@@ -39,7 +40,7 @@ class StockInController extends Controller
             'notes' => 'nullable',
         ]);
 
-        StockTransaction::create([
+        $transaction = StockTransaction::create([
             'product_id' => $request->product_id,
             'user_id' => $request->user_id,
             'type' => 'in',
@@ -48,6 +49,11 @@ class StockInController extends Controller
             'status' => $request->status,
             'notes' => $request->notes,
         ]);
+
+        ActivityLogService::log(
+            'Barang Masuk',
+            'Menambahkan transaksi barang masuk untuk produk ID ' . $transaction->product_id . ' sebanyak ' . $transaction->quantity
+        );
 
         return redirect()->route('stock-in.index')
             ->with('success', 'Transaksi barang masuk berhasil ditambahkan.');
@@ -75,6 +81,9 @@ class StockInController extends Controller
             'notes' => 'nullable',
         ]);
 
+        $oldProductId = $transaction->product_id;
+        $oldQuantity = $transaction->quantity;
+
         $transaction->update([
             'product_id' => $request->product_id,
             'user_id' => $request->user_id,
@@ -85,6 +94,11 @@ class StockInController extends Controller
             'notes' => $request->notes,
         ]);
 
+        ActivityLogService::log(
+            'Update Barang Masuk',
+            'Mengubah transaksi barang masuk dari produk ID ' . $oldProductId . ' qty ' . $oldQuantity . ' menjadi produk ID ' . $transaction->product_id . ' qty ' . $transaction->quantity
+        );
+
         return redirect()->route('stock-in.index')
             ->with('success', 'Transaksi barang masuk berhasil diupdate.');
     }
@@ -92,7 +106,16 @@ class StockInController extends Controller
     public function destroy($id)
     {
         $transaction = StockTransaction::where('type', 'in')->findOrFail($id);
+
+        $productId = $transaction->product_id;
+        $quantity = $transaction->quantity;
+
         $transaction->delete();
+
+        ActivityLogService::log(
+            'Hapus Barang Masuk',
+            'Menghapus transaksi barang masuk untuk produk ID ' . $productId . ' sebanyak ' . $quantity
+        );
 
         return redirect()->route('stock-in.index')
             ->with('success', 'Transaksi barang masuk berhasil dihapus.');

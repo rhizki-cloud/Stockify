@@ -184,4 +184,11 @@
   .feed-container {
     height: calc(100vh - 4rem);
   }
+}.sidebar-scroll-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.sidebar-scroll-hidden::-webkit-scrollbar {
+  display: none;
 }

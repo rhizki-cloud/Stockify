@@ -2,12 +2,25 @@
 
 @section('content')
 <div class="p-4">
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-bold text-white">Data Produk</h1>
-        <a href="{{ route('products.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded">
+<div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+    <h1 class="text-2xl font-bold text-white">Data Produk</h1>
+
+    <div class="flex flex-wrap gap-2">
+        @if(auth()->check() && auth()->user()->role === 'admin')
+            <a href="{{ route('products.import.form') }}" class="bg-yellow-500 text-white px-4 py-2 rounded-lg">
+                Import Produk
+            </a>
+
+            <a href="{{ route('products.export') }}" class="bg-green-600 text-white px-4 py-2 rounded-lg">
+                Export Produk
+            </a>
+        @endif
+
+        <a href="{{ route('products.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg">
             Tambah Produk
         </a>
     </div>
+</div>
 
     @if(session('success'))
         <div class="bg-green-500 text-white p-3 rounded mb-4">
@@ -20,7 +33,16 @@
             {{ session('error') }}
         </div>
     @endif
-
+    @if(session('import_errors'))
+    <div class="bg-red-500 text-white p-3 rounded-lg mb-4">
+        <p class="font-semibold mb-2">Beberapa baris gagal diimport:</p>
+        <ul class="list-disc pl-5">
+            @foreach(session('import_errors') as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
     <div class="bg-gray-800 rounded-lg p-4 overflow-x-auto">
         <table class="w-full text-sm text-left text-white">
             <thead>

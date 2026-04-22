@@ -39,4 +39,8 @@ class Product extends Model
     {
         return $this->hasMany(StockTransaction::class, 'product_id');
     }
+    public function stockOpnames()
+{
+    return $this->hasMany(StockOpname::class, 'product_id');
+}
 }

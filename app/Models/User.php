@@ -28,4 +28,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(StockTransaction::class, 'user_id');
     }
+    public function stockOpnames()
+{
+    return $this->hasMany(StockOpname::class, 'user_id');
+}
+public function activities()
+{
+    return $this->hasMany(UserActivity::class, 'user_id');
+}
 }

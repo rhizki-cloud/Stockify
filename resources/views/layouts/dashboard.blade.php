@@ -1,3 +1,8 @@
+@php
+    $appSetting = \App\Models\AppSetting::first();
+    $whiteBg = isset($params['white_bg']) && $params['white_bg'];
+@endphp
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -7,7 +12,7 @@
     <meta name="author" content="Stockify">
     <meta name="generator" content="Laravel">
 
-    <title>@yield('title', 'Stockify Dashboard')</title>
+    <title>@yield('title', $appSetting->app_name ?? 'Stockify')</title>
 
     @vite(['resources/css/app.css','resources/js/app.js'])
     <link rel="canonical" href="{{ request()->fullUrl() }}">
@@ -25,10 +30,6 @@
     </script>
 </head>
 
-@php
-    $whiteBg = isset($params['white_bg']) && $params['white_bg'];
-@endphp
-
 <body class="{{ $whiteBg ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-800' }}">
     <x-navbar-dashboard />
 
@@ -38,11 +39,18 @@
             aria-label="Sidebar">
 
             <div class="relative h-full bg-gray-800 border-r border-gray-700">
-                
-                <div class="h-full overflow-y-auto px-3 py-4 pb-32">
-                    <div class="mb-6 px-2">
-                        <h2 class="text-xl font-bold text-white">Stockify</h2>
-                        <p class="text-sm text-gray-400">Manajemen Stok Barang</p>
+            <div class="h-full overflow-y-auto px-3 py-4 pb-32 sidebar-scroll-hidden">
+                    <div class="mb-6 px-2 flex items-center gap-3">
+                        @if(!empty($appSetting?->logo))
+                            <img src="{{ asset('storage/' . $appSetting->logo) }}"
+                                 alt="Logo"
+                                 class="h-10 w-10 object-contain rounded bg-white p-1">
+                        @endif
+
+                        <div>
+                            <h2 class="text-xl font-bold text-white">{{ $appSetting->app_name ?? 'Stockify' }}</h2>
+                            <p class="text-sm text-gray-400">Manajemen Stok Barang</p>
+                        </div>
                     </div>
 
                     <ul class="space-y-2">
@@ -53,47 +61,118 @@
                             </a>
                         </li>
 
-                        <li>
-                            <a href="{{ route('categories.index') }}"
-                               class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('categories.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
-                                <span>Kategori</span>
-                            </a>
-                        </li>
+                        @if(auth()->user()->role === 'admin')
+                            <li>
+                                <a href="{{ route('categories.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('categories.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Kategori</span>
+                                </a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('suppliers.index') }}"
-                               class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('suppliers.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
-                                <span>Supplier</span>
-                            </a>
-                        </li>
+                            <li>
+                                <a href="{{ route('suppliers.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('suppliers.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Supplier</span>
+                                </a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('products.index') }}"
-                               class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('products.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
-                                <span>Produk</span>
-                            </a>
-                        </li>
+                            <li>
+                                <a href="{{ route('users.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('users.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>User</span>
+                                </a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('stock-in.index') }}"
-                               class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('stock-in.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
-                                <span>Barang Masuk</span>
-                            </a>
-                        </li>
+                        @endif
 
+                        @if(in_array(auth()->user()->role, ['admin', 'manager']))
                         <li>
-                            <a href="{{ route('stock-out.index') }}"
-                               class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('stock-out.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
-                                <span>Barang Keluar</span>
-                            </a>
-                        </li>
+                                <a href="{{ route('user-activities.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('user-activities.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Activity Log</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('products.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('products.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Produk</span>
+                                </a>
+                            </li>
 
-                        <li>
-                            <a href="{{ route('stock-monitor.index') }}"
-                               class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('stock-monitor.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
-                                <span>Monitoring Stok</span>
-                            </a>
-                        </li>
+                            <li>
+                                <a href="{{ route('product-attributes.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('product-attributes.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Atribut Produk</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="{{ route('reports.stock-in') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('reports.stock-in') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Laporan Barang Masuk</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="{{ route('reports.stock-out') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('reports.stock-out') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Laporan Barang Keluar</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="{{ route('reports.stock') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('reports.stock') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Laporan Stok</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @if(in_array(auth()->user()->role, ['admin', 'manager', 'staff']))
+                            <li>
+                                <a href="{{ route('stock-in.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('stock-in.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Barang Masuk</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="{{ route('stock-out.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('stock-out.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Barang Keluar</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="{{ route('stock-monitor.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('stock-monitor.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Monitoring Stok</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="{{ route('stock-opnames.index') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('stock-opnames.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Stock Opname</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @if(auth()->user()->role === 'admin')
+                            <li>
+                                <a href="{{ route('settings.edit') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('settings.*') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Pengaturan Aplikasi</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="{{ route('products.import.form') }}"
+                                   class="flex items-center p-3 rounded-lg transition {{ request()->routeIs('products.import.*') || request()->routeIs('products.import.form') ? 'bg-gray-700 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white' }}">
+                                    <span>Import Produk</span>
+                                </a>
+                            </li>
+                        @endif
                     </ul>
                 </div>
 
@@ -106,7 +185,7 @@
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit"
-                            class="w-full rounded-lg bg-red-600 px-4 py-3 text-white hover:bg-red-700 transition">
+                                class="w-full rounded-lg bg-red-600 px-4 py-3 text-white hover:bg-red-700 transition">
                             Logout
                         </button>
                     </form>

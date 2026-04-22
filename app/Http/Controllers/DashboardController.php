@@ -4,16 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Supplier;
+use App\Models\User;
 use App\Models\StockTransaction;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
+
         $totalProducts = Product::count();
         $totalSuppliers = Supplier::count();
+        $totalUsers = User::count();
+
         $totalStockIn = StockTransaction::where('type', 'in')->sum('quantity');
         $totalStockOut = StockTransaction::where('type', 'out')->sum('quantity');
+
+        $todayStockIn = StockTransaction::where('type', 'in')
+            ->whereDate('date', today())
+            ->sum('quantity');
+
+        $todayStockOut = StockTransaction::where('type', 'out')
+            ->whereDate('date', today())
+            ->sum('quantity');
+
         $currentStock = $totalStockIn - $totalStockOut;
 
         $products = Product::with(['category', 'supplier'])
@@ -66,19 +80,26 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
-        $summary = [
-            'total_products' => $totalProducts,
-            'total_suppliers' => $totalSuppliers,
-            'total_stock_in' => $totalStockIn,
-            'total_stock_out' => $totalStockOut,
-            'current_stock' => $currentStock,
-            'low_stock_count' => $lowStockProducts->count(),
-        ];
+        $myRecentTransactions = StockTransaction::with(['product'])
+            ->where('user_id', $user->id)
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get();
 
         return view('dashboard.index', compact(
-            'summary',
+            'user',
+            'totalProducts',
+            'totalSuppliers',
+            'totalUsers',
+            'totalStockIn',
+            'totalStockOut',
+            'todayStockIn',
+            'todayStockOut',
+            'currentStock',
             'lowStockProducts',
-            'recentTransactions'
+            'recentTransactions',
+            'myRecentTransactions'
         ));
     }
 }

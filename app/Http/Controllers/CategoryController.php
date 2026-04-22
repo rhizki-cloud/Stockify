@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use App\Services\ActivityLogService;
 
 class CategoryController extends Controller
 {
@@ -25,12 +26,18 @@ class CategoryController extends Controller
             'description' => 'nullable'
         ]);
 
-        Category::create([
+        $category = Category::create([
             'name' => $request->name,
             'description' => $request->description
         ]);
 
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil ditambahkan');
+        ActivityLogService::log(
+            'Tambah Kategori',
+            'Menambahkan kategori: ' . $category->name
+        );
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil ditambahkan');
     }
 
     public function edit($id)
@@ -47,26 +54,42 @@ class CategoryController extends Controller
         ]);
 
         $category = Category::findOrFail($id);
+
+        $oldName = $category->name;
+
         $category->update([
             'name' => $request->name,
             'description' => $request->description
         ]);
 
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil diupdate');
-    }
+        ActivityLogService::log(
+            'Update Kategori',
+            'Mengubah kategori dari "' . $oldName . '" menjadi "' . $category->name . '"'
+        );
 
-public function destroy($id)
-{
-    $category = Category::findOrFail($id);
-
-    if ($category->products()->exists()) {
         return redirect()->route('categories.index')
-            ->with('error', 'Kategori tidak bisa dihapus karena masih dipakai oleh produk.');
+            ->with('success', 'Kategori berhasil diupdate');
     }
 
-    $category->delete();
+    public function destroy($id)
+    {
+        $category = Category::findOrFail($id);
 
-    return redirect()->route('categories.index')
-        ->with('success', 'Kategori berhasil dihapus.');
-}
+        if ($category->products()->exists()) {
+            return redirect()->route('categories.index')
+                ->with('error', 'Kategori tidak bisa dihapus karena masih dipakai oleh produk.');
+        }
+
+        $categoryName = $category->name;
+
+        $category->delete();
+
+        ActivityLogService::log(
+            'Hapus Kategori',
+            'Menghapus kategori: ' . $categoryName
+        );
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil dihapus.');
+    }
 }
