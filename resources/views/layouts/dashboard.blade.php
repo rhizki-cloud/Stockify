@@ -40,19 +40,6 @@
 
             <div class="relative h-full bg-gray-800 border-r border-gray-700">
             <div class="h-full overflow-y-auto px-3 py-4 pb-32 sidebar-scroll-hidden">
-                    <div class="mb-6 px-2 flex items-center gap-3">
-                        @if(!empty($appSetting?->logo))
-                            <img src="{{ asset('storage/' . $appSetting->logo) }}"
-                                 alt="Logo"
-                                 class="h-10 w-10 object-contain rounded bg-white p-1">
-                        @endif
-
-                        <div>
-                            <h2 class="text-xl font-bold text-white">{{ $appSetting->app_name ?? 'Stockify' }}</h2>
-                            <p class="text-sm text-gray-400">Manajemen Stok Barang</p>
-                        </div>
-                    </div>
-
                     <ul class="space-y-2">
                         <li>
                             <a href="{{ route('dashboard') }}"
